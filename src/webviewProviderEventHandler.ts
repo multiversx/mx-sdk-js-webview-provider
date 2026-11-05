@@ -1,3 +1,4 @@
+import { isFromHostWindow } from './helpers/isFromHostWindow';
 import { isMobileWebview } from './helpers/isMobileWebview';
 import { WindowProviderResponseEnums } from '@multiversx/sdk-web-wallet-cross-window-provider/out/enums/windowProviderEnums';
 import { ReplyWithPostMessagePayloadType } from '@multiversx/sdk-web-wallet-cross-window-provider/out/types/windowProviderTypes';
@@ -34,6 +35,10 @@ export const webviewProviderEventHandler = <
     };
 
     if (!isMobileWebview() && event.origin !== allowedOrigin) {
+      return;
+    }
+
+    if (!isFromHostWindow(event)) {
       return;
     }
 

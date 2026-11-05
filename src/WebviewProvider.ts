@@ -17,9 +17,14 @@ import { getSafeDocument } from './helpers/getSafeDocument';
 import { getSafeWindow } from './helpers/getSafeWindow';
 import { webviewProviderEventHandler } from './webviewProviderEventHandler';
 import { getPlatform, PlatformsEnum } from './helpers/getPlatform';
+import { isFromHostWindow } from './helpers/isFromHostWindow';
 
 interface IWebviewProviderOptions {
   resetStateCallback?: () => void;
+  /**
+   * Origins allowed to embed the dApp in an iframe, e.g. `https://wallet.example.com`.
+   */
+  allowedOrigins?: string[];
 }
 
 export interface IProviderAccount {
@@ -30,12 +35,30 @@ export interface IProviderAccount {
 
 const HANDSHAKE_RESPONSE_TIMEOUT = 1000;
 
+const normalizeOrigins = (origins: string[] = []) =>
+  origins.reduce<string[]>((normalized, origin) => {
+    try {
+      const { origin: parsedOrigin } = new URL(origin);
+
+      if (parsedOrigin !== 'null') {
+        normalized.push(parsedOrigin);
+        return normalized;
+      }
+    } catch {
+      // handled below
+    }
+
+    console.warn(`Ignoring invalid allowed origin: ${origin}`);
+    return normalized;
+  }, []);
+
 export class WebviewProvider {
   private static _instance: WebviewProvider;
   private initialized = false;
   private account: IProviderAccount = { address: '' };
   private handshakeResponseTimeout: number = HANDSHAKE_RESPONSE_TIMEOUT;
   private allowedOrigin = '*';
+  private allowedOrigins: string[];
   private resetStateCallback?: () => void;
 
   static getInstance(options?: IWebviewProviderOptions) {
@@ -47,7 +70,28 @@ export class WebviewProvider {
 
   constructor(options?: IWebviewProviderOptions) {
     this.resetStateCallback = options?.resetStateCallback;
+    this.allowedOrigins = normalizeOrigins(options?.allowedOrigins);
   }
+
+  private isTrustedHandshakeResponse = (event: MessageEvent) => {
+    if (!isFromHostWindow(event)) {
+      return false;
+    }
+
+    if (getPlatform() !== PlatformsEnum.IFRAME) {
+      return true;
+    }
+
+    return (
+      this.allowedOrigins.length === 0 ||
+      this.allowedOrigins.indexOf(event.origin) !== -1
+    );
+  };
+
+  private getTargetOrigins = () =>
+    this.allowedOrigin === '*' && this.allowedOrigins.length > 0
+      ? this.allowedOrigins
+      : [this.allowedOrigin];
 
   private setupResetStateListener = () => {
     getSafeWindow().addEventListener?.(
@@ -110,7 +154,8 @@ export class WebviewProvider {
       const handler = (event: MessageEvent) => {
         if (
           event.data?.type ===
-          WindowProviderResponseEnums.finalizeHandshakeResponse
+            WindowProviderResponseEnums.finalizeHandshakeResponse &&
+          this.isTrustedHandshakeResponse(event)
         ) {
           this.allowedOrigin = event.origin;
           safeWindow.removeEventListener('message', handler);
@@ -335,7 +380,9 @@ export class WebviewProvider {
     const platform = getPlatform();
 
     if (platform === PlatformsEnum.IFRAME) {
-      safeWindow.parent.postMessage(message, this.allowedOrigin);
+      this.getTargetOrigins().forEach((targetOrigin) =>
+        safeWindow.parent.postMessage(message, targetOrigin)
+      );
     } else if (platform === PlatformsEnum.WEBVIEW) {
       safeWindow.ReactNativeWebView.postMessage(JSON.stringify(message));
     } else if (platform === PlatformsEnum.WEBKIT) {

@@ -1,6 +1,6 @@
 {
   "name": "@multiversx/sdk-webview-provider",
-  "version": "3.2.7",
+  "version": "3.3.0-alpha.1",
   "description": "SDK Webview Provider",
   "main": "out/index.js",
   "types": "out/index.d.js",
@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "compile": "tsc -p tsconfig.json",
+    "test": "jest",
     "pretest": "npm run compile",
     "prepare": "npm run compile",
     "publish-verdaccio": "npm run compile && npm publish --registry http://localhost:4873/"
@@ -18,8 +19,12 @@
   "devDependencies": {
     "@multiversx/sdk-core": "^15.0.0",
     "@multiversx/sdk-web-wallet-cross-window-provider": "^3.x",
+    "@types/jest": "29.5.14",
     "@types/node": "22.15.12",
+    "jest": "29.7.0",
+    "jest-environment-jsdom": "29.7.0",
     "prettier": "3.2.5",
+    "ts-jest": "29.2.5",
     "typescript": "5.4.5"
   },
   "peerDependencies": {

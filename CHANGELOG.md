@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- In an iframe, only messages from the parent window are accepted, both for the handshake and for every later reply, including the reset-state request.
+- Added the `allowedOrigins` option, restricting which parent origins the handshake is sent to and accepted from.
+- In a mobile webview, messages posted by other frames in the page are ignored; replies from the app (no source window) are accepted as before.
+
 - ## [[3.2.7](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/46)] - 2026-02-06
 - [Fix webview handshake issue](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/46)
 
