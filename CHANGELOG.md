@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In an iframe, only messages from the parent window are accepted, both for the handshake and for every later reply, including the reset-state request.
 - Added the `allowedOrigins` option, restricting which parent origins the handshake is sent to and accepted from.
 - In a mobile webview, messages posted by other frames in the page are ignored; replies from the app (no source window) are accepted as before.
+- Options passed to `getInstance()` after the instance was created are now applied, so `allowedOrigins` is not dropped when another caller created the instance first.
+- The sender of a message is checked before its data is read; empty or malformed messages are ignored instead of throwing.
+- Calling `init()` again no longer adds another reset-state listener, so a reset request runs the callback once.
+- Added `@multiversx/sdk-core` v16 to the supported peer versions.
+- Updated dev dependencies (TypeScript 6, Jest 30) and fixed the `types` entry in `package.json`.
+- Publishing uses npm trusted publishing (OIDC) instead of an npm token.
+
+- ## [[3.3.0](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/48)] - 2026-11-11
+- [Build system, validation updates, added allowedOrigins](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/47)
 
 - ## [[3.2.7](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/46)] - 2026-02-06
 - [Fix webview handshake issue](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/46)

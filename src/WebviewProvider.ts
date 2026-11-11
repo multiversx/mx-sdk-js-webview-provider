@@ -60,10 +60,17 @@ export class WebviewProvider {
   private allowedOrigin = '*';
   private allowedOrigins: string[];
   private resetStateCallback?: () => void;
+  private resetStateListener?: (event: MessageEvent) => void;
 
+  /**
+   * Returns the shared instance. Options passed on a later call are applied
+   * to it, so `allowedOrigins` holds no matter which caller came first.
+   */
   static getInstance(options?: IWebviewProviderOptions) {
     if (!WebviewProvider._instance) {
       WebviewProvider._instance = new WebviewProvider(options);
+    } else if (options) {
+      WebviewProvider._instance.setOptions(options);
     }
     return WebviewProvider._instance;
   }
@@ -71,6 +78,19 @@ export class WebviewProvider {
   constructor(options?: IWebviewProviderOptions) {
     this.resetStateCallback = options?.resetStateCallback;
     this.allowedOrigins = normalizeOrigins(options?.allowedOrigins);
+  }
+
+  private setOptions({
+    resetStateCallback,
+    allowedOrigins
+  }: IWebviewProviderOptions) {
+    if (resetStateCallback) {
+      this.resetStateCallback = resetStateCallback;
+    }
+
+    if (allowedOrigins) {
+      this.allowedOrigins = normalizeOrigins(allowedOrigins);
+    }
   }
 
   private isTrustedHandshakeResponse = (event: MessageEvent) => {
@@ -93,21 +113,27 @@ export class WebviewProvider {
       ? this.allowedOrigins
       : [this.allowedOrigin];
 
+  // replaces the listener from a previous init, so a reset runs only once
   private setupResetStateListener = () => {
-    getSafeWindow().addEventListener?.(
-      'message',
-      webviewProviderEventHandler(
-        WindowProviderResponseEnums.resetStateResponse,
-        (data) => {
-          if (data.type === WindowProviderResponseEnums.resetStateResponse) {
-            this.finalizeResetState();
-            this.resetStateCallback?.();
-            this.initialized = false;
-          }
-        },
-        this.allowedOrigin
-      )
+    const safeWindow = getSafeWindow();
+
+    if (this.resetStateListener) {
+      safeWindow.removeEventListener?.('message', this.resetStateListener);
+    }
+
+    this.resetStateListener = webviewProviderEventHandler(
+      WindowProviderResponseEnums.resetStateResponse,
+      (data) => {
+        if (data.type === WindowProviderResponseEnums.resetStateResponse) {
+          this.finalizeResetState();
+          this.resetStateCallback?.();
+          this.initialized = false;
+        }
+      },
+      this.allowedOrigin
     );
+
+    safeWindow.addEventListener?.('message', this.resetStateListener);
   };
 
   private disconnect() {

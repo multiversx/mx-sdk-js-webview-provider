@@ -152,8 +152,77 @@ describe('WebviewProvider in an iframe', () => {
       reply(resetResponse);
       expect(resetStateCallback).toHaveBeenCalledTimes(1);
     });
+
+    it('resets the state once per request, even after another init', async () => {
+      const resetStateCallback = jest.fn();
+      const provider = createProvider({ resetStateCallback });
+      await initWithReply(provider);
+      await initWithReply(provider);
+
+      reply({
+        type: WindowProviderResponseEnums.resetStateResponse,
+        payload: {}
+      });
+
+      expect(resetStateCallback).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('ignores messages without data from any frame', async () => {
+    const provider = createProvider();
+    await initWithReply(provider);
+    const result = startLoginRequest(provider);
+    const errors: unknown[] = [];
+    const onError = (event: ErrorEvent) => errors.push(event.error);
+    window.addEventListener('error', onError);
+
+    reply(null, {
+      source: getOtherFrame(),
+      origin: 'https://other.example.com'
+    });
+    reply(null);
+    await flush();
+
+    window.removeEventListener('error', onError);
+    expect(errors).toEqual([]);
+    expect(result.account).toBeUndefined();
+  });
+
+  describe('getInstance', () => {
+    afterEach(() => {
+      (WebviewProvider as any)._instance = undefined;
+    });
+
+    it('applies allowedOrigins passed after the instance was created', async () => {
+      WebviewProvider.getInstance();
+      const provider = WebviewProvider.getInstance({
+        allowedOrigins: [walletOrigin]
+      });
+      provider.setHandshakeResponseTimeout(50);
+
+      await expect(
+        initWithReply(provider, { origin: 'https://other.example.com' })
+      ).resolves.toBe(false);
+    });
+
+    it('keeps the existing options when called without any', () => {
+      const provider = WebviewProvider.getInstance({
+        allowedOrigins: [walletOrigin]
+      });
+
+      WebviewProvider.getInstance();
+      WebviewProvider.getInstance({});
+
+      expect((provider as any).allowedOrigins).toEqual([walletOrigin]);
+    });
   });
 });
+
+const startLoginRequest = (provider: WebviewProvider) => {
+  const result: { account?: unknown } = {};
+  provider.login().then((account) => (result.account = account));
+  return result;
+};
 
 describe('WebviewProvider in a mobile webview', () => {
   beforeEach(() => {
