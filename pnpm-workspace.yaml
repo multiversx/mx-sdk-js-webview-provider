@@ -1,0 +1,6 @@
+allowBuilds:
+  '@parcel/watcher': false
+  keccak: false
+  protobufjs: false
+minimumReleaseAgeExclude:
+  - '@multiversx/*'
