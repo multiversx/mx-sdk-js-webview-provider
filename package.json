@@ -1,6 +1,6 @@
 {
   "name": "@multiversx/sdk-webview-provider",
-  "version": "3.3.0-alpha.1",
+  "version": "3.3.0",
   "description": "SDK Webview Provider",
   "main": "out/index.js",
   "types": "out/index.d.ts",
@@ -22,7 +22,7 @@
   "license": "MIT",
   "packageManager": "pnpm@11.11.0",
   "devDependencies": {
-    "@multiversx/sdk-core": "^16.0.0",
+    "@multiversx/sdk-core": "^16.1.0",
     "@multiversx/sdk-web-wallet-cross-window-provider": "^3.x",
     "@types/jest": "30.0.0",
     "@types/node": "24.19.2",
