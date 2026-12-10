@@ -7,18 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- ## [[3.3.0](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/49)] - 2026-12-10
+
+- [Build system, validation updates, added allowedOrigins](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/48)
+
 - ## [[3.2.7](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/46)] - 2026-02-06
+
 - [Fix webview handshake issue](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/46)
 
 - ## [[3.2.6](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/45)] - 2025-11-24
+
 - [Update sdk-core imports](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/44)
 
 - ## [[3.2.5](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/43)] - 2025-10-24
+
 - [Added getPlatform](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/42)
 
 - ## [[3.2.4](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/40)] - 2025-10-20
 
 - [Sync ReactNative handshake with web](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/39)
+
 - ## [[3.2.3](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/35)] - 2025-10-14
 
 - [Throw error on cancel login just like other providers](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/36)
@@ -32,9 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ## [[3.2.0](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/31)] - 2025-08-04
 
 - ## [[3.1.3](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/30)] - 2025-07-21
+
 - [Removed `webview` check in `isMobileWebview()`](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/30)
 
 - ## [[3.1.2](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/29)] - 2025-07-04
+
 - [Update allowedOrigin to be taken from event](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/28)
 
 - ## [[3.1.1](https://github.com/multiversx/mx-sdk-js-webview-provider/pull/27)] - 2025-06-13
